@@ -1,0 +1,29 @@
+name: Django Library Project CI
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 1. Отримання коду
+      uses: actions/checkout@v4
+
+    - name: 2. Налаштування Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: 3. Встановлення залежностей
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 4. Запуск тестів
+      run: |
+        python manage.py test core -v 2

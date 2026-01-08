@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Список книг{% endblock %}
+
+{% block content %}
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="d-flex gap-2">
+                <select name="author" class="form-select">
+                    <option value="">Всі автори</option>
+                    {% for author in authors %}
+                    <option value="{{ author.id }}" {% if selected_author == author.id %}selected{% endif %}>
+                        {{ author.first_name }} {{ author.last_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="library" class="form-select">
+                    <option value="">Всі бібліотеки</option>
+                    {% for lib in libraries %}
+                    <option value="{{ lib.id }}" {% if selected_library == lib.id %}selected{% endif %}>
+                        {{ lib.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-secondary text-nowrap">Фільтр</button>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Скинути</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ book.title }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        {% if book.author %}
+                            {{ book.author }}
+                        {% else %}
+                            Невідомий автор
+                        {% endif %}
+                    </h6>
+                    
+                    <p class="card-text">
+                        <strong>Жанр:</strong> {{ book.genre }}<br>
+                        <strong>Доступно:</strong> {{ book.available_copies }} шт.
+                    </p>
+
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">Наявність у філіях:</small>
+                        {% for lib in book.libraries.all %}
+                            <span class="badge bg-light text-dark border">{{ lib.name }}</span>
+                        {% empty %}
+                            <span class="text-danger small">Немає в жодній філії</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-auto">
+                        {% if book.available_copies > 0 %}
+                            {% if user.is_authenticated %}
+                                <form action="{% url 'borrow_book' book.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm">Взяти почитати</button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Увійдіть, щоб взяти</a>
+                            {% endif %}
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>Немає в наявності</button>
+                        {% endif %}
+
+                        {% if user.is_staff %}
+                        <hr>
+                        <form action="{% url 'delete_book' book.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Видалити цю книгу?');">🗑️ Видалити</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center mt-5">
+            <h3 class="text-muted">Книг не знайдено 😢</h3>
+        </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}
